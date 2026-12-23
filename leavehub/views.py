@@ -138,10 +138,10 @@ def _pending_user(uidb64):
         user_id = force_str(urlsafe_base64_decode(uidb64))
     except (TypeError, ValueError, OverflowError):
         return None
+
     return User.objects.filter(
         pk=user_id,
         is_active=False,
-        employee__is_active=True,
     ).first()
 
 
