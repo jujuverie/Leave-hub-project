@@ -384,3 +384,23 @@ class HRDashboardFilterForm(forms.Form):
         if from_date and to_date and from_date > to_date:
             self.add_error('to_date', 'Дуусах огноо эхлэх огнооноос өмнө байж болохгүй.')
         return cleaned_data
+
+
+class EmployeeImportForm(forms.Form):
+    """Ажилтны жагсаалттай Excel файл авах админы форм."""
+
+    MAX_SIZE = 5 * 1024 * 1024
+
+    file = forms.FileField(
+        label='Excel файл (.xlsx)',
+        error_messages={'required': 'Excel файл сонгоно уу.'},
+        widget=forms.FileInput(attrs={'accept': '.xlsx'}),
+    )
+
+    def clean_file(self):
+        file = self.cleaned_data['file']
+        if not file.name.lower().endswith('.xlsx'):
+            raise ValidationError('Зөвхөн .xlsx файл оруулна уу.')
+        if file.size > self.MAX_SIZE:
+            raise ValidationError('Файл 5 MB-аас ихгүй байх ёстой.')
+        return file

@@ -1,0 +1,8 @@
+{% extends "admin/change_list_object_tools.html" %}
+
+{% block object-tools-items %}
+  {% if has_add_permission %}
+  <li><a href="{% url 'admin:leavehub_employee_import' %}">Excel-ээс оруулах</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -1,9 +1,18 @@
 """LeaveHub загваруудыг Django admin хэсэгт бүртгэж удирдах тохиргоо."""
 
-from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
+from io import BytesIO
 
-from .forms import EmailUserChangeForm, EmailUserCreationForm
+from django.contrib import admin, messages
+from django.contrib.admin.models import ADDITION, LogEntry
+from django.contrib.auth.admin import UserAdmin
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import HttpResponse
+from django.shortcuts import redirect
+from django.template.response import TemplateResponse
+from django.urls import path
+from openpyxl import Workbook
+
+from .forms import EmailUserChangeForm, EmailUserCreationForm, EmployeeImportForm
 from .models import (
     ApprovalRecord,
     Employee,
@@ -13,6 +22,7 @@ from .models import (
     User,
     WorkSchedule,
 )
+from .services import EMPLOYEE_IMPORT_COLUMNS, import_employees
 
 
 @admin.register(User)
@@ -53,6 +63,71 @@ class EmployeeAdmin(admin.ModelAdmin):
     list_filter = ('department', 'role', 'work_condition', 'is_active')
     search_fields = ('employee_id', 'full_name', 'email', 'department', 'position')
     autocomplete_fields = ('manager', 'user')
+
+    def get_urls(self):
+        return [
+            path(
+                'import/',
+                self.admin_site.admin_view(self.import_view),
+                name='leavehub_employee_import',
+            ),
+            path(
+                'import/template/',
+                self.admin_site.admin_view(self.import_template_view),
+                name='leavehub_employee_import_template',
+            ),
+            *super().get_urls(),
+        ]
+
+    def import_view(self, request):
+        """Excel жагсаалтаас олон ажилтныг нэг дор нэмнэ."""
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        form = EmployeeImportForm(request.POST or None, request.FILES or None)
+        if request.method == 'POST' and form.is_valid():
+            try:
+                employees = import_employees(form.cleaned_data['file'])
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                LogEntry.objects.log_actions(
+                    request.user.pk, employees, ADDITION, 'Excel-ээс импортолсон.'
+                )
+                self.message_user(
+                    request, f'{len(employees)} ажилтан нэмэгдлээ.', messages.SUCCESS
+                )
+                return redirect('admin:leavehub_employee_changelist')
+        return TemplateResponse(
+            request,
+            'admin/leavehub/employee/import.html',
+            {
+                **self.admin_site.each_context(request),
+                'title': 'Ажилтнуудыг Excel-ээс оруулах',
+                'opts': self.opts,
+                'form': form,
+                'columns': EMPLOYEE_IMPORT_COLUMNS,
+            },
+        )
+
+    def import_template_view(self, request):
+        """Зөв толгой мөртэй хоосон Excel загвар татуулна."""
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = 'Employees'
+        worksheet.append([label for _, label, _ in EMPLOYEE_IMPORT_COLUMNS])
+        for column in worksheet.columns:
+            worksheet.column_dimensions[column[0].column_letter].width = 24
+        output = BytesIO()
+        workbook.save(output)
+        return HttpResponse(
+            output.getvalue(),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            headers={
+                'Content-Disposition': 'attachment; filename="employee_import_template.xlsx"'
+            },
+        )
 
 
 @admin.register(LeaveType)

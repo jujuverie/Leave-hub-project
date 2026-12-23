@@ -7,10 +7,11 @@ from io import BytesIO, StringIO
 from urllib.parse import urlparse
 
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import resolve, reverse
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
 
 from .models import (
     ApprovalRecord,
@@ -823,3 +824,108 @@ class HRDashboardAndPayrollExportTests(TestCase):
             {'from_date': '2026-02-01', 'to_date': '2026-01-01'},
         )
         self.assertEqual(invalid_export.status_code, 400)
+
+
+class EmployeeExcelImportTests(TestCase):
+    """Admin-аас ажилтны жагсаалтыг Excel-ээр оруулах тест."""
+
+    HEADER = (
+        'Ажилтны код', 'Овог нэр', 'Имэйл хаяг', 'Хэлтэс', 'Албан тушаал',
+        'Ажилд орсон огноо', 'Ээлжийн хуваарийн нэр', 'Системийн үүрэг', 'Удирдлагын код',
+    )
+
+    def setUp(self):
+        self.url = reverse('admin:leavehub_employee_import')
+        self.client.force_login(User.objects.create_superuser('admin@example.com', 'x'))
+
+    def row(self, code, *, email=None, hired=datetime(2024, 1, 2), role=None, manager=None):
+        return (
+            code, f'Ажилтан {code}', email or f'{code}@example.com', 'Санхүү',
+            'Нягтлан', hired, '5/2', role, manager,
+        )
+
+    def upload(self, *rows, header=HEADER):
+        workbook = Workbook()
+        for row in (header, *rows):
+            workbook.active.append(row)
+        output = BytesIO()
+        workbook.save(output)
+        return self.client.post(
+            self.url, {'file': SimpleUploadedFile('list.xlsx', output.getvalue())}
+        )
+
+    def test_list_is_imported_with_managers_and_defaults(self):
+        boss = Employee.objects.create(
+            employee_id='BOSS', full_name='Дарга', email='boss@example.com',
+            department='Санхүү', position='Захирал', role=Employee.Role.MANAGER,
+            hire_date=date(2020, 1, 1), roster='5/2',
+        )
+        response = self.upload(
+            self.row(1001, manager='M1'),
+            (None,) * len(self.HEADER),
+            self.row('M1', hired='2023.05.06', role='Менежер', manager='boss'),
+        )
+
+        self.assertRedirects(response, reverse('admin:leavehub_employee_changelist'))
+        employee = Employee.objects.get(employee_id='1001')
+        manager = Employee.objects.get(employee_id='M1')
+        self.assertEqual(employee.manager, manager)
+        self.assertEqual(employee.role, Employee.Role.EMPLOYEE)
+        self.assertEqual(employee.hire_date, date(2024, 1, 2))
+        self.assertTrue(employee.is_active)
+        self.assertEqual(manager.manager, boss)
+        self.assertEqual(manager.role, Employee.Role.MANAGER)
+        self.assertEqual(manager.hire_date, date(2023, 5, 6))
+
+    def test_any_bad_row_rejects_the_whole_file(self):
+        response = self.upload(
+            self.row('E1'),
+            self.row('e1', email='other@example.com'),
+            self.row('E3', email='E1@example.com'),
+            self.row('E4', hired='буруу'),
+            self.row('E5', role='BOSS'),
+            self.row('E6', manager='NOPE'),
+            self.row('E7', manager='E7'),
+            self.row('E8', email='not-an-email'),
+            self.row('E9', hired=45000),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        for number in range(3, 11):
+            self.assertContains(response, f'{number}-р мөр')
+        self.assertNotContains(response, '2-р мөр')
+        self.assertFalse(Employee.objects.exists())
+
+    def test_existing_employee_is_not_overwritten(self):
+        self.upload(self.row('E1'))
+        response = self.upload(self.row('E1', email='new@example.com'), self.row('E2'))
+
+        self.assertContains(response, 'ажилтны код давхардсан')
+        self.assertEqual(Employee.objects.get().email, 'E1@example.com')
+
+    def test_invalid_files_show_form_errors(self):
+        for name, content in (('a.xlsx', b'not excel'), ('a.csv', b'a,b')):
+            response = self.client.post(
+                self.url, {'file': SimpleUploadedFile(name, content)}
+            )
+            self.assertContains(response, '.xlsx файл оруулна уу')
+        self.assertContains(self.upload(self.row('E1')[:3], header=self.HEADER[:3]), 'багана алга')
+        self.assertContains(self.upload(), 'ажилтны мөр алга')
+
+    def test_downloaded_template_matches_import(self):
+        response = self.client.get(reverse('admin:leavehub_employee_import_template'))
+        worksheet = load_workbook(BytesIO(response.content)).active
+        header = [cell.value for cell in worksheet[1]]
+
+        self.assertRedirects(
+            self.upload(self.row('E1')[:7], header=header),
+            reverse('admin:leavehub_employee_changelist'),
+        )
+
+    def test_add_permission_is_required(self):
+        self.client.force_login(
+            User.objects.create_user('staff@example.com', 'x', is_staff=True)
+        )
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.upload(self.row('E1')).status_code, 403)
+        self.assertFalse(Employee.objects.exists())

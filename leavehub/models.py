@@ -175,6 +175,8 @@ class LeaveBalance(models.Model):
     @property
     def remaining_days(self):
         """Үлдэгдлийг давхар хадгалахгүйгээр олгосон ба ашигласнаас тооцно."""
+        if self.entitlement_days is None or self.used_days is None:
+            return None
         return self.entitlement_days - self.used_days
 
 
