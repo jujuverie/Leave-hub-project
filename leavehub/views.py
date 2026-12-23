@@ -160,7 +160,7 @@ def verify_email(request, uidb64, token):
         with transaction.atomic():
             user = (
                 User.objects.select_for_update()
-                .filter(pk=user.pk, is_active=False, employee__is_active=True)
+                ..filter(pk=user.pk, is_active=False)
                 .first()
             )
             if user is None or not email_verification_token.check_token(user, token):
