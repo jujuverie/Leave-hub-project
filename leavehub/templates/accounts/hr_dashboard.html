@@ -2,27 +2,127 @@
 {% block title %}Хүний нөөцийн дашбоард | LeaveHub{% endblock %}
 {% block main_class %}container-fluid dashboard-wrap px-3 px-lg-5 py-4{% endblock %}
 {% block extra_head %}
-<style>
-    .dashboard-heading { color: #fff; }
-    .dashboard-card {
-        height: 100%;
-        border: 1px solid rgba(255,255,255,.14);
-        border-radius: 1rem;
-        box-shadow: 0 .75rem 2rem rgba(0,0,0,.16);
-    }
-    .metric-label { color: #64748b; font-size: .9rem; }
-    .metric-value { color: #102747; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; }
-    .chart-track { display: flex; width: 100%; height: 1rem; overflow: hidden; border-radius: 99px; background: #e9eef5; }
-    .chart-approved { background: #198754; }
-    .chart-pending { background: #f0ad4e; }
-    .chart-rejected { background: #dc3545; }
-    .chart-cancelled { background: #94a3b8; }
-    .legend-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; }
-    @media (max-width: 575.98px) {
-        .dashboard-card .card-body { padding: 1rem; }
-    }
-</style>
+
+
+/* Dashboard visual upgrade */
+
+.dashboard-wrap {
+    background: #f5f7fb;
+    min-height: 100vh;
+    color: #17233c;
+}
+
+.dashboard-card {
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(25, 45, 85, 0.045);
+    transition: all .25s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(25, 45, 85, 0.09);
+}
+
+.metric-label {
+    color: #748198;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.metric-value {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #3157e8;
+}
+
+.dashboard-heading h1 {
+    color: #17233c;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.dashboard-heading p {
+    color: #7b879b !important;
+}
+
+.dashboard-wrap h2 {
+    color: #26344d;
+    font-weight: 750;
+}
+
+.dashboard-wrap .form-control,
+.dashboard-wrap .form-select {
+    min-height: 43px;
+    border: 1px solid #dce3ef;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.dashboard-wrap .form-control:focus,
+.dashboard-wrap .form-select:focus {
+    border-color: #5578ed;
+    box-shadow: 0 0 0 3px rgba(49, 87, 232, .10);
+}
+
+.dashboard-wrap .btn {
+    border-radius: 10px;
+    font-weight: 650;
+    padding: 10px 18px;
+}
+
+.dashboard-wrap .table thead th {
+    background: #f7f9fc;
+    color: #68758c;
+    font-size: 11px;
+    font-weight: 750;
+    border-bottom: 1px solid #e8edf5;
+}
+
+.dashboard-wrap .table tbody td,
+.dashboard-wrap .table tbody th {
+    padding-top: 15px;
+    padding-bottom: 15px;
+    border-color: #edf0f5;
+    color: #34415a;
+}
+
+.chart-track {
+    display: flex;
+    overflow: hidden;
+    height: 13px;
+    background: #edf1f7;
+    border-radius: 20px;
+}
+
+.chart-track span {
+    display: block;
+    height: 100%;
+}
+
+.chart-approved { background: #22b573; }
+.chart-pending { background: #f3b546; }
+.chart-rejected { background: #e45c68; }
+.chart-cancelled { background: #9aa6b8; }
+
+.legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+@media (max-width: 768px) {
+    .dashboard-heading h1 { font-size: 23px; }
+    .metric-value { font-size: 28px; }
+}
+
+
 {% endblock %}
+
 {% block content %}
 
 <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">

@@ -1,0 +1,546 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}LeaveHub | Удирдлага{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <span style="font-weight:800; color:#ffffff;">LeaveHub</span>
+        <span style="font-size:13px; color:#dbeafe; margin-left:10px;">
+            Хүний нөөцийн удирдлага
+        </span>
+    </a>
+</h1>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    :root {
+        --primary: #3156d9;
+        --secondary: #2446bd;
+        --accent: #3156d9;
+        --header-bg: #172b4d;
+        --header-color: #ffffff;
+        --link-fg: #3156d9;
+        --link-hover-color: #2446bd;
+        --button-bg: #3156d9;
+        --button-hover-bg: #2446bd;
+    }
+
+    body {
+        background: #f3f6fc;
+    }
+
+    #header {
+        background: #172b4d;
+        color: #ffffff;
+        padding: 15px 24px;
+    }
+
+    #site-name a {
+        color: #ffffff;
+        font-size: 23px;
+        text-decoration: none;
+    }
+
+    #content {
+        padding: 28px;
+    }
+
+    .module,
+    .dashboard .module {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(20, 40, 80, 0.05);
+    }
+
+    .module caption,
+    .module h2 {
+        background: #3156d9;
+        color: #ffffff;
+        padding: 12px 15px;
+    }
+
+    .button,
+    input[type=submit],
+    input[type=button],
+    .submit-row input {
+        background: #3156d9;
+        border-radius: 7px;
+        border: none;
+    }
+
+    .button:hover,
+    input[type=submit]:hover,
+    .submit-row input:hover {
+        background: #2446bd;
+    }
+
+    a:link,
+    a:visited {
+        color: #3156d9;
+    }
+
+    #user-tools a {
+        color: #ffffff;
+    }
+
+    .breadcrumbs {
+        background: #eaf0fc;
+        color: #334155;
+        padding: 12px 24px;
+    }
+
+/* ===== LeaveHub Admin Dashboard Improvements ===== */
+
+#content {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 30px;
+}
+
+#content-main {
+    width: 68%;
+}
+
+#content-related {
+    width: 29%;
+    margin-right: 0;
+}
+
+.dashboard #content {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+}
+
+.dashboard .module {
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(20, 40, 80, 0.05);
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.dashboard .module caption,
+.dashboard .module h2 {
+    background: #3156d9;
+    color: #ffffff;
+    padding: 15px 18px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dashboard .module table th,
+.dashboard .module table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.dashboard .module tr:hover {
+    background: #f5f7ff;
+}
+
+#recent-actions-module {
+    border-radius: 14px;
+    padding: 18px;
+}
+
+#recent-actions-module h2 {
+    background: transparent;
+    color: #172b4d;
+    padding: 0 0 14px;
+}
+
+#recent-actions-module h3 {
+    color: #64748b;
+    font-size: 13px;
+}
+
+#recent-actions-module ul li {
+    padding: 9px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+@media (max-width: 900px) {
+    .dashboard #content {
+        display: block;
+    }
+
+    #content-main,
+    #content-related {
+        width: 100%;
+    }
+
+    #content {
+        padding: 16px;
+    }
+}
+
+/* ===== LeaveHub Admin Layout Fix ===== */
+
+#content {
+    display: block !important;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px 30px;
+    box-sizing: border-box;
+}
+
+.dashboard #content {
+    display: block !important;
+}
+
+#content > h1 {
+    width: 100%;
+    margin: 0 0 24px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #172b4d;
+}
+
+/* Main application modules */
+#content-main {
+    float: left;
+    width: calc(100% - 330px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Recent actions panel */
+#content-related {
+    float: right;
+    width: 300px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* Prevent text from breaking into single letters */
+#content-main .module th,
+#content-main .module td {
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+/* Clear floating columns */
+#content::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+/* Mobile layout */
+@media (max-width: 900px) {
+    #content-main,
+    #content-related {
+        float: none;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    #content {
+        padding: 16px;
+    }
+}
+
+/* ===== LeaveHub Admin Layout Fix ===== */
+
+#content {
+    display: block !important;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px 30px;
+    box-sizing: border-box;
+}
+
+.dashboard #content {
+    display: block !important;
+}
+
+#content > h1 {
+    width: 100%;
+    margin: 0 0 24px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #172b4d;
+}
+
+/* Main application modules */
+#content-main {
+    float: left;
+    width: calc(100% - 330px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Recent actions panel */
+#content-related {
+    float: right;
+    width: 300px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* Prevent text from breaking into single letters */
+#content-main .module th,
+#content-main .module td {
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+/* Clear floating columns */
+#content::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+/* Mobile layout */
+@media (max-width: 900px) {
+    #content-main,
+    #content-related {
+        float: none;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    #content {
+        padding: 16px;
+    }
+}
+
+/* ===== FINAL ADMIN WIDTH FIX ===== */
+
+html,
+body {
+    width: 100%;
+    min-width: 320px;
+}
+
+#container {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+#content {
+    display: block !important;
+    width: 100% !important;
+    max-width: 1500px !important;
+    margin: 0 auto !important;
+    padding: 28px 32px !important;
+    box-sizing: border-box !important;
+}
+
+.dashboard #content {
+    display: block !important;
+}
+
+#content-main {
+    float: left !important;
+    width: calc(100% - 340px) !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+#content-related {
+    float: right !important;
+    width: 310px !important;
+    max-width: none !important;
+    margin: 0 0 24px 24px !important;
+    box-sizing: border-box !important;
+}
+
+#content-main .module {
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+#content-main .module table {
+    width: 100% !important;
+    table-layout: auto !important;
+}
+
+#content-main .module th,
+#content-main .module td {
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+#content::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+@media (max-width: 900px) {
+    #content {
+        padding: 16px !important;
+    }
+
+    #content-main,
+    #content-related {
+        float: none !important;
+        width: 100% !important;
+        margin: 0 0 20px 0 !important;
+    }
+}
+
+/* =====================================
+   LeaveHub - Modern Admin Dashboard
+===================================== */
+
+:root {
+    --lh-primary: #3156d9;
+    --lh-primary-dark: #2446bd;
+    --lh-bg: #f3f6fc;
+    --lh-white: #ffffff;
+    --lh-border: #e5eaf3;
+    --lh-text: #25324b;
+    --lh-muted: #718096;
+}
+
+/* Main page */
+body {
+    background: var(--lh-bg) !important;
+    color: var(--lh-text);
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+}
+
+#content {
+    padding: 28px !important;
+}
+
+#content h1 {
+    font-size: 25px !important;
+    font-weight: 750 !important;
+    color: var(--lh-text);
+    margin-bottom: 24px !important;
+}
+
+/* Dashboard columns */
+.dashboard #content {
+    width: auto !important;
+}
+
+.dashboard #content-main {
+    width: calc(100% - 340px) !important;
+    margin-right: 24px !important;
+}
+
+.dashboard #content-related {
+    width: 310px !important;
+    float: right !important;
+    margin-top: 0 !important;
+    background: transparent !important;
+}
+
+/* Main menu cards */
+#content-main .module {
+    background: var(--lh-white) !important;
+    border: 1px solid var(--lh-border) !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+    margin-bottom: 24px !important;
+    box-shadow: 0 4px 14px rgba(31, 55, 100, 0.05);
+}
+
+/* Blue card headings */
+#content-main .module caption,
+#content-main .module h2 {
+    background: var(--lh-primary) !important;
+    color: #ffffff !important;
+    padding: 16px 20px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.3px;
+}
+
+/* Table rows */
+#content-main .module table {
+    width: 100% !important;
+    border-collapse: collapse;
+}
+
+#content-main .module th,
+#content-main .module td {
+    padding: 13px 17px !important;
+    border-bottom: 1px solid #edf0f6 !important;
+    vertical-align: middle !important;
+}
+
+#content-main .module tr:nth-child(even) {
+    background: #f8faff !important;
+}
+
+#content-main .module tr:hover {
+    background: #eef3ff !important;
+}
+
+/* Links */
+#content-main a {
+    color: var(--lh-primary) !important;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+#content-main a:hover {
+    color: var(--lh-primary-dark) !important;
+}
+
+/* Recent actions card */
+#content-related .module {
+    background: var(--lh-white) !important;
+    border: 1px solid var(--lh-border) !important;
+    border-radius: 14px !important;
+    padding: 16px !important;
+    box-shadow: 0 4px 14px rgba(31, 55, 100, 0.05);
+}
+
+#content-related h2 {
+    color: var(--lh-text) !important;
+    font-size: 17px !important;
+    font-weight: 750 !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid var(--lh-border);
+}
+
+#content-related h3 {
+    color: var(--lh-muted) !important;
+    font-size: 13px !important;
+}
+
+#content-related ul li {
+    padding: 10px 0 !important;
+    border-bottom: 1px solid #edf0f6;
+    line-height: 1.5;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    .dashboard #content-main,
+    .dashboard #content-related {
+        width: 100% !important;
+        float: none !important;
+        margin-right: 0 !important;
+    }
+
+    #content {
+        padding: 16px !important;
+    }
+}
+    #content {
+        grid-template-columns: 1fr !important;
+    }
+</style>
+{% endblock %}

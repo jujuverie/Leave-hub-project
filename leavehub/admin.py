@@ -59,10 +59,11 @@ class LeaveHubUserAdmin(UserAdmin):
 class EmployeeAdmin(admin.ModelAdmin):
     """Ажилтны мэдээлэл, удирдлага болон хэрэглэгчийн холбоосын админ."""
 
-    list_display = ('employee_id', 'full_name', 'department', 'position', 'role', 'is_active')
-    list_filter = ('department', 'role', 'work_condition', 'is_active')
+    list_display = ('employee_id', 'full_name', 'department', 'is_active')
+    list_filter = ('department', 'work_condition', 'is_active')
     search_fields = ('employee_id', 'full_name', 'email', 'department', 'position')
     autocomplete_fields = ('manager', 'user')
+
 
     def get_urls(self):
         return [
@@ -128,6 +129,7 @@ class EmployeeAdmin(admin.ModelAdmin):
                 'Content-Disposition': 'attachment; filename="employee_import_template.xlsx"'
             },
         )
+
 
 
 @admin.register(LeaveType)

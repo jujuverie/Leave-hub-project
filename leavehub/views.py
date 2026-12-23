@@ -370,7 +370,6 @@ def _format_resolution_time(seconds):
         return f'{total_minutes / 60:.1f} цаг'
     return f'{total_minutes} минут'
 
-
 @login_required
 def hr_dashboard(request):
     """HR-ийн ажилтан болон хүсэлтийн бодит үзүүлэлт, хэлтсийн график."""

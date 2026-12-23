@@ -1,63 +1,397 @@
+
 {% extends "accounts/base.html" %}
+
 {% block title %}Нүүр | LeaveHub{% endblock %}
+
+{% block main_class %}container-fluid px-3 px-lg-5 py-4{% endblock %}
+{% block header %}{% endblock %}
+
+{% block extra_css %}
+.dashboard-wrapper {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.topbar {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 22px;
+    margin-bottom: 30px;
+}
+
+.logo-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -1px;
+}
+
+.welcome-title {
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.welcome-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.dashboard-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 23px;
+    height: 100%;
+    box-shadow: 0 3px 12px rgba(24,39,75,.035);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.stat-number {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 10px 0 2px;
+}
+
+.stat-caption {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.action-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 17px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--text);
+    font-weight: 600;
+    transition: .2s ease;
+    background: #fff;
+}
+
+.action-link:hover {
+    border-color: var(--primary);
+    background: #F7F9FF;
+    color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.action-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+.action-primary:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.request-table th {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+
+.request-table td {
+    font-size: 13px;
+}
+
+.employee-avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #EEF2FF;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.logout-button {
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 576px) {
+    .welcome-title { font-size: 23px; }
+    .dashboard-card { padding: 18px; }
+    .stat-number { font-size: 29px; }
+}
+{% endblock %}
+
 {% block content %}
-<section class="card auth-card mx-auto w-100" style="max-width: 34rem">
-    <div class="card-body p-4 p-md-5">
-        <h1 class="h4 mb-2">Тавтай морилно уу</h1>
-        {% if employee %}
-            <p class="text-secondary mb-1">{{ employee.full_name }}</p>
-            <p class="text-secondary mb-4">{{ employee.get_role_display }} · {{ employee.department }}</p>
-            <div class="rounded-3 bg-light p-3 mb-4">
-                <div class="small text-secondary">Ээлжийн амралтын үлдэгдэл</div>
+
+<div class="dashboard-wrapper">
+
+    <!-- TOP NAVIGATION -->
+    <nav class="topbar d-flex justify-content-between align-items-center">
+        <a href="{% url 'accounts:login' %}" class="logo-text text-decoration-none">
+            LeaveHub
+        </a>
+        <span class="small text-muted d-none d-sm-inline">
+            Ажилтны портал
+        </span>
+    </nav>
+
+    {% if employee %}
+
+    <!-- WELCOME SECTION -->
+    <section class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="employee-avatar">
+                {{ employee.full_name|slice:":1" }}
+            </div>
+            <div>
+                <h1 class="welcome-title mb-1">
+                    Сайн байна уу, {{ employee.full_name }}!
+                </h1>
+                <p class="welcome-subtitle mb-0">
+                    {{ employee.get_role_display }} · {{ employee.department }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- BALANCE CARD -->
+    <section class="row g-3 mb-4">
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card">
+                <div class="stat-label">Ээлжийн амралтын үлдэгдэл</div>
+
                 {% if balance %}
-                    <div class="fs-3 fw-semibold">{{ balance.remaining_days }} өдөр</div>
-                    <div class="small text-secondary">
+                    <div class="stat-number text-primary">
+                        {{ balance.remaining_days }}
+                        <span class="fs-6 fw-normal">хоног</span>
+                    </div>
+                    <div class="stat-caption">
                         {{ balance.as_of_date }}-ны байдлаар
-                        (олгосон {{ balance.entitlement_days }}, ашигласан {{ balance.used_days }})
+                    </div>
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-muted">Олгосон</span>
+                        <strong>{{ balance.entitlement_days }} хоног</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small mt-2">
+                        <span class="text-muted">Ашигласан</span>
+                        <strong>{{ balance.used_days }} хоног</strong>
                     </div>
                 {% else %}
-                    <div class="text-secondary">Үлдэгдлийн мэдээлэл бүртгэгдээгүй байна.</div>
+                    <div class="mt-3 text-muted">
+                        Үлдэгдлийн мэдээлэл бүртгэгдээгүй байна.
+                    </div>
                 {% endif %}
             </div>
-            <div class="d-grid gap-2 mb-4">
-                <a class="btn btn-navy py-2" href="{% url 'accounts:create_leave_request' %}">Чөлөөний хүсэлт гаргах</a>
-                <a class="btn btn-outline-secondary py-2" href="{% url 'accounts:my_leave_requests' %}">Миний хүсэлтүүд</a>
-                <a class="btn btn-outline-secondary py-2" href="{% url 'accounts:leave_balance' %}">Үлдэгдлийн дэлгэрэнгүй</a>
-                {% if employee.role == 'MANAGER' or employee.role == 'ADMIN' %}
-                    <a class="btn btn-outline-secondary py-2" href="{% url 'accounts:manager_leave_requests' %}">Миний багийн хүсэлтүүд</a>
-                {% endif %}
-                {% if employee.role == 'HR' %}
-                    <a class="btn btn-outline-secondary py-2" href="{% url 'accounts:hr_dashboard' %}">HR дашбоард</a>
-                    <a class="btn btn-outline-secondary py-2" href="{% url 'accounts:hr_leave_requests' %}">HR-ийн хүсэлтүүд</a>
-                {% endif %}
-                {% if employee.role == 'PAYROLL' %}
-                    <a class="btn btn-outline-secondary py-2" href="{% url 'accounts:export_approved_requests' %}">Эцэслэн батлагдсан хүсэлт татах (Excel)</a>
-                {% endif %}
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card d-flex flex-column justify-content-between">
+                <div>
+                    <div class="stat-label">Амралтын мэдээлэл</div>
+                    <h5 class="fw-bold mt-3">Таны эрх, үлдэгдэл</h5>
+                    <p class="text-muted small mb-0">
+                        Амралтын дэлгэрэнгүй мэдээлэл болон бүртгэлээ харах.
+                    </p>
+                </div>
+                <a href="{% url 'accounts:leave_balance' %}"
+                   class="btn btn-outline-primary mt-4">
+                    Дэлгэрэнгүй харах →
+                </a>
             </div>
-            <h2 class="h6">Сүүлд гаргасан хүсэлтүүд</h2>
-            {% if own_requests %}
-                <ul class="list-group list-group-flush mb-4">
-                    {% for leave_request in own_requests %}
-                        <li class="list-group-item px-0 d-flex justify-content-between gap-3">
-                            <a href="{% url 'accounts:leave_request_detail' leave_request.pk %}">
-                                {{ leave_request.leave_type.name_mn }} · {{ leave_request.start_date }}
-                            </a>
-                            <span class="text-secondary text-nowrap">{{ leave_request.get_status_display }}</span>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="small text-secondary mb-4">Одоогоор хүсэлт байхгүй.</p>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="dashboard-card d-flex flex-column justify-content-between">
+                <div>
+                    <div class="stat-label">Чөлөөний хүсэлт</div>
+                    <h5 class="fw-bold mt-3">Хүсэлтээ удирдах</h5>
+                    <p class="text-muted small mb-0">
+                        Шинэ хүсэлт гаргах болон өмнөх хүсэлтүүдээ шалгах.
+                    </p>
+                </div>
+                <a href="{% url 'accounts:create_leave_request' %}"
+                   class="btn btn-primary mt-4">
+                    + Чөлөө хүсэх
+                </a>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <section class="dashboard-card mb-4">
+        <h2 class="section-title">Үндсэн үйлдлүүд</h2>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="action-link action-primary"
+                   href="{% url 'accounts:create_leave_request' %}">
+                    <span>+ Чөлөөний хүсэлт гаргах</span>
+                    <span>→</span>
+                </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="action-link"
+                   href="{% url 'accounts:my_leave_requests' %}">
+                    <span>Миний хүсэлтүүд</span>
+                    <span>→</span>
+                </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="action-link"
+                   href="{% url 'accounts:leave_balance' %}">
+                    <span>Үлдэгдлийн дэлгэрэнгүй</span>
+                    <span>→</span>
+                </a>
+            </div>
+
+            {% if employee.role == 'MANAGER' or employee.role == 'ADMIN' %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="action-link"
+                   href="{% url 'accounts:manager_leave_requests' %}">
+                    <span>Миний багийн хүсэлтүүд</span>
+                    <span>→</span>
+                </a>
+            </div>
             {% endif %}
+
+            {% if employee.role == 'HR' %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="action-link"
+                   href="{% url 'accounts:hr_dashboard' %}">
+                    <span>HR Dashboard</span>
+                    <span>→</span>
+                </a>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="action-link"
+                   href="{% url 'accounts:hr_leave_requests' %}">
+                    <span>HR-ийн хүсэлтүүд</span>
+                    <span>→</span>
+                </a>
+            </div>
+            {% endif %}
+
+            {% if employee.role == 'PAYROLL' %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="action-link"
+                   href="{% url 'accounts:export_approved_requests' %}">
+                    <span>Батлагдсан хүсэлт Excel татах</span>
+                    <span>↓</span>
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- RECENT REQUESTS -->
+    <section class="dashboard-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-title mb-0">Сүүлийн хүсэлтүүд</h2>
+            <a href="{% url 'accounts:my_leave_requests' %}"
+               class="small fw-semibold">
+                Бүгдийг харах →
+            </a>
+        </div>
+
+        {% if own_requests %}
+        <div class="table-responsive">
+            <table class="table request-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Чөлөөний төрөл</th>
+                        <th>Эхлэх огноо</th>
+                        <th>Дуусах огноо</th>
+                        <th>Төлөв</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave_request in own_requests %}
+                    <tr>
+                        <td>
+                            <a class="fw-semibold"
+                               href="{% url 'accounts:leave_request_detail' leave_request.pk %}">
+                                {{ leave_request.leave_type.name_mn }}
+                            </a>
+                        </td>
+                        <td>{{ leave_request.start_date }}</td>
+                        <td>{{ leave_request.end_date }}</td>
+                        <td>
+                            <span class="badge rounded-pill bg-light text-dark border">
+                                {{ leave_request.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% else %}
-            <p class="text-secondary mb-4">{{ request.user.email }}</p>
-            <p class="small text-secondary mb-4">Ажилтны эрхийн бүртгэл холбогдоогүй байна. Хүний нөөцтэй холбогдоно уу.</p>
+        <div class="text-center py-5">
+            <div class="fs-2 mb-2">📋</div>
+            <h6 class="fw-semibold">Одоогоор хүсэлт байхгүй</h6>
+            <p class="small text-muted mb-0">
+                Та шинэ чөлөөний хүсэлт гаргах боломжтой.
+            </p>
+        </div>
         {% endif %}
-        <p class="small text-secondary">Таны эрхийг ажилтны үндсэн бүртгэлээс авна.</p>
+
+    </section>
+
+    {% else %}
+
+    <section class="dashboard-card mx-auto" style="max-width: 600px;">
+        <h2 class="section-title">Ажилтны бүртгэл холбогдоогүй байна</h2>
+        <p class="text-muted">{{ request.user.email }}</p>
+        <p class="small text-muted">
+            Хүний нөөцийн ажилтантай холбогдож бүртгэлээ шалгуулна уу.
+        </p>
+    </section>
+
+    {% endif %}
+
+    <!-- FOOTER -->
+    <footer class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 py-3">
+        <span class="small text-muted">
+            © {% now "Y" %} LeaveHub · HR Management System
+        </span>
+
         <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
-            <button class="btn btn-outline-secondary w-100 py-2" type="submit">Системээс гарах</button>
+            <button class="btn btn-outline-secondary logout-button px-4"
+                    type="submit">
+                Системээс гарах
+            </button>
         </form>
-    </div>
-</section>
+    </footer>
+
+</div>
+
 {% endblock %}

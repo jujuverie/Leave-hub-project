@@ -141,8 +141,9 @@ class LeaveType(models.Model):
         return f'{self.code} — {self.name_mn}'
 
 
+
 class LeaveBalance(models.Model):
-    """Ажилтны тодорхой огнооны ээлжийн амралтын эрх, ашиглалтын дүн."""
+    """Ажилтны ээлжийн амралтын эрх, ашиглалтын дүн."""
 
     employee = models.ForeignKey(
         Employee,
@@ -150,9 +151,13 @@ class LeaveBalance(models.Model):
         related_name='leave_balances',
         on_delete=models.PROTECT,
     )
+
     as_of_date = models.DateField('Тооцсон огноо')
-    entitlement_days = models.PositiveSmallIntegerField('Олгогдсон өдөр')
-    used_days = models.PositiveSmallIntegerField('Ашигласан өдөр', default=0)
+    entitlement_days = models.PositiveSmallIntegerField('Олгосон өдөр')
+    used_days = models.PositiveSmallIntegerField(
+        'Ашигласан өдөр',
+        default=0
+    )
 
     class Meta:
         verbose_name = 'Амралтын үлдэгдэл'
@@ -164,13 +169,13 @@ class LeaveBalance(models.Model):
                 name='unique_employee_balance_date',
             ),
             models.CheckConstraint(
-                condition=Q(used_days__lte=F('entitlement_days')),
+                condition=models.Q(used_days__lte=models.F('entitlement_days')),
                 name='leave_balance_used_not_over_entitlement',
             ),
         ]
 
     def __str__(self):
-        return f'{self.employee} — {self.remaining_days} өдөр'
+        return f'{self.employee} - {self.remaining_days} өдөр'
 
     @property
     def remaining_days(self):
