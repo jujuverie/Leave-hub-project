@@ -38,29 +38,28 @@ class EmailUserCreationForm(BaseUserCreationForm):
     class Meta(BaseUserCreationForm.Meta):
         model = User
         fields = ('email',)
-
-
 class EmailUserChangeForm(UserChangeForm):
-    """Имэйл ашигладаг хэрэглэгчийн мэдээлэл засах форм."""
+    """Админ хэрэглэгчийн имэйл мэдээллийг засах форм."""
 
-    class Meta(UserChangeForm.Meta):
+    class Meta:
         model = User
-        fields = '__all__'
+        fields = ('email',)
 
 
 class EmployeeRegistrationForm(forms.Form):
-    """Зөвхөн ажилтны үндсэн бүртгэлийн имэйлээр хэрэглэгч үүсгэх форм."""
+    """Имэйл болон нууц үгээр шинэ хэрэглэгч бүртгүүлэх форм."""
 
     email = forms.EmailField(
-        label='Ажлын имэйл',
+        label='Имэйл',
         error_messages={
             'invalid': 'Зөв имэйл хаяг оруулна уу.',
             'required': 'Имэйл хаяг заавал шаардлагатай.',
         },
         widget=forms.EmailInput(
-            attrs={'class': 'form-control', 'autocomplete': 'email', 'autofocus': True}
+            attrs={'class': 'form-control', 'autocomplete': 'email'}
         ),
     )
+
     password1 = forms.CharField(
         label='Нууц үг',
         strip=False,
@@ -68,11 +67,8 @@ class EmployeeRegistrationForm(forms.Form):
         widget=forms.PasswordInput(
             attrs={'class': 'form-control', 'autocomplete': 'new-password'}
         ),
-        help_text=(
-            'Хамгийн багадаа 8 тэмдэгттэй, түгээмэл биш бөгөөд зөвхөн тооноос '
-            'бүрдээгүй нууц үг сонгоно уу.'
-        ),
     )
+
     password2 = forms.CharField(
         label='Нууц үг давтах',
         strip=False,
@@ -82,7 +78,7 @@ class EmployeeRegistrationForm(forms.Form):
         ),
     )
 
-        def clean_email(self):
+    def clean_email(self):
         email = self.cleaned_data['email'].strip().lower()
 
         if User.objects.filter(email__iexact=email).exists():
@@ -92,19 +88,11 @@ class EmployeeRegistrationForm(forms.Form):
 
         return email
 
-        employee = employees.get()
-        if not employee.is_active:
-            raise ValidationError('Идэвхгүй ажилтан бүртгүүлэх боломжгүй.')
-        if employee.user_id or User.objects.filter(email__iexact=employee.email).exists():
-            raise ValidationError('Энэ имэйлээр хэрэглэгч аль хэдийн бүртгүүлсэн байна.')
-
-        self.employee = employee
-        return employee.email
-
     def clean(self):
         cleaned_data = super().clean()
         password1 = cleaned_data.get('password1')
         password2 = cleaned_data.get('password2')
+
         if password1 and password2:
             if password1 != password2:
                 self.add_error('password2', 'Нууц үгүүд хоорондоо таарахгүй байна.')
@@ -116,15 +104,16 @@ class EmployeeRegistrationForm(forms.Form):
                     )
                 except ValidationError as error:
                     add_password_errors(self, 'password2', error)
+
         return cleaned_data
 
     def save(self):
-        user = User.objects.create_user(
+        return User.objects.create_user(
             email=self.cleaned_data['email'],
             password=self.cleaned_data['password1'],
             is_active=False,
         )
-        return user
+
 
 
 class EmailAuthenticationForm(AuthenticationForm):
