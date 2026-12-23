@@ -82,13 +82,15 @@ class EmployeeRegistrationForm(forms.Form):
         ),
     )
 
-    def clean_email(self):
-        email = self.cleaned_data['email'].strip()
-        employees = Employee.objects.filter(email__iexact=email)
-        if employees.count() != 1:
+        def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+
+        if User.objects.filter(email__iexact=email).exists():
             raise ValidationError(
-                'Энэ имэйл ажилтны үндсэн бүртгэлд байхгүй эсвэл давхардсан байна.'
+                'Энэ имэйлээр хэрэглэгч аль хэдийн бүртгүүлсэн байна.'
             )
+
+        return email
 
         employee = employees.get()
         if not employee.is_active:
