@@ -52,42 +52,39 @@ class EmailDeliveryError(Exception):
 
 
 def register(request):
-    """HR бүртгэлтэй идэвхтэй ажилтанд баталгаажуулах холбоос илгээнэ."""
+    """Ямар ч имэйлээр хэрэглэгч бүртгүүлж, баталгаажуулах холбоос илгээнэ."""
     if request.user.is_authenticated:
         return redirect('accounts:home')
 
     form = EmployeeRegistrationForm(request.POST or None)
+
     if request.method == 'POST' and form.is_valid():
         try:
             with transaction.atomic():
-                employee = Employee.objects.select_for_update().get(
-                    pk=form.employee.pk,
-                    is_active=True,
-                )
-                if (
-                    employee.email.casefold() != form.cleaned_data['email'].casefold()
-                    or employee.user_id
-                    or User.objects.filter(email__iexact=employee.email).exists()
-                ):
+                email = form.cleaned_data['email']
+
+                if User.objects.filter(email__iexact=email).exists():
                     raise RegistrationConflict
 
                 user = form.save()
-                employee.user = user
-                employee.registration_status = Employee.RegistrationStatus.REGISTERED
-                employee.save(update_fields=('user', 'registration_status'))
 
                 uid = urlsafe_base64_encode(force_bytes(user.pk))
                 token = email_verification_token.make_token(user)
+
                 verify_url = request.build_absolute_uri(
                     reverse(
                         'accounts:verify_email',
                         kwargs={'uidb64': uid, 'token': token},
                     )
                 )
-                message = render_to_string(
-                    'accounts/email_verification_email.txt',
-                    {'employee': employee, 'verify_url': verify_url},
+
+                message = (
+                    'Сайн байна уу!\n\n'
+                    'LeaveHub системд бүртгүүлсэнд баярлалаа.\n'
+                    'Доорх холбоосоор орж имэйл хаягаа баталгаажуулна уу:\n\n'
+                    f'{verify_url}\n'
                 )
+
                 sent = send_mail(
                     subject='LeaveHub — имэйл баталгаажуулах',
                     message=message,
@@ -95,34 +92,42 @@ def register(request):
                     recipient_list=[user.email],
                     fail_silently=False,
                 )
+
                 if sent != 1:
                     raise EmailDeliveryError
+
                 if (
                     settings.DEBUG
                     and settings.EMAIL_BACKEND
                     == 'django.core.mail.backends.console.EmailBackend'
                 ):
                     print(f'\nИмэйл баталгаажуулах холбоос: {verify_url}\n')
-        except Employee.DoesNotExist:
+
+        except RegistrationConflict:
             form.add_error(
                 'email',
-                'Ажилтны бүртгэл идэвхгүй болсон эсвэл олдсонгүй. Хүний нөөцтэй холбогдоно уу.',
+                'Энэ имэйлээр хэрэглэгч аль хэдийн бүртгүүлсэн байна.',
             )
-        except RegistrationConflict:
-            form.add_error('email', 'Энэ имэйлээр хэрэглэгч аль хэдийн бүртгүүлсэн байна.')
         except IntegrityError:
-            form.add_error('email', 'Энэ имэйлээр хэрэглэгч аль хэдийн бүртгүүлсэн байна.')
+            form.add_error(
+                'email',
+                'Энэ имэйлээр хэрэглэгч аль хэдийн бүртгүүлсэн байна.',
+            )
         except EmailDeliveryError:
-            form.add_error(None, 'Баталгаажуулах захиа илгээгдсэнгүй. Дахин оролдоно уу.')
+            form.add_error(
+                None,
+                'Баталгаажуулах захиа илгээгдсэнгүй. Дахин оролдоно уу.',
+            )
         except (OSError, SMTPException):
             logger.exception('Баталгаажуулах имэйл илгээхэд алдаа гарлаа.')
-            form.add_error(None, 'Баталгаажуулах захиа илгээхэд алдаа гарлаа. Дахин оролдоно уу.')
+            form.add_error(
+                None,
+                'Баталгаажуулах захиа илгээхэд алдаа гарлаа. Дахин оролдоно уу.',
+            )
         else:
             return redirect('accounts:registration_pending')
 
     return render(request, 'accounts/register.html', {'form': form})
-
-
 def registration_pending(request):
     """Баталгаажуулах заавар илгээгдсэнийг харуулах хуудас."""
     return render(request, 'accounts/registration_pending.html')
