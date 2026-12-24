@@ -133,3 +133,6 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'no-reply@leavehub.local'
+CSRF_TRUSTED_ORIGINS = [
+    'https://leave-hub-project.onrender.com',
+]
