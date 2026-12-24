@@ -220,7 +220,13 @@ class WorkSchedule(models.Model):
                 name='unique_employee_work_date',
             ),
         ]
+    def save(self, *args, **kwargs):
+        if self.day_status == self.DayStatus.WORK:
+            self.scheduled_hours = 8
+        elif self.day_status == self.DayStatus.REST:
+            self.scheduled_hours = 0
 
+        super().save(*args, **kwargs)
     def __str__(self):
         return f'{self.employee} — {self.work_date}: {self.get_day_status_display()}'
 
