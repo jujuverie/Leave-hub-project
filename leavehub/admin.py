@@ -62,7 +62,7 @@ class EmployeeAdmin(admin.ModelAdmin):
     list_display = ('employee_id', 'full_name', 'department', 'is_active')
     list_filter = ('department', 'work_condition', 'is_active')
     search_fields = ('employee_id', 'full_name', 'email', 'department', 'position')
-    autocomplete_fields = ('manager', 'user')
+   
 
 
     def get_urls(self):
